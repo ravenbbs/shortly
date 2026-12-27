@@ -1,42 +1,40 @@
 {
-  "name": "short-url",
+  "name": "shortly",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "dev": "astro dev --remote",
-    "start": "astro dev",
-    "build": "astro check --remote && astro build --remote",
-    "preview": "astro preview --remote",
-    "astro": "astro",
-    "preinstall": "npx only-allow pnpm"
+    "dev": "node scripts/setup-db.mjs && astro dev",
+    "check": "astro check",
+    "build": "node scripts/setup-db.mjs && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/check": "^0.6.0",
-    "@astrojs/db": "^0.11.1",
-    "@astrojs/node": "^8.2.5",
-    "@astrojs/react": "^3.3.4",
-    "@astrojs/tailwind": "^5.1.0",
-    "@astrojs/ts-plugin": "^1.8.0",
-    "@astrojs/vercel": "^7.6.0",
-    "@auth/core": "^0.18.6",
-    "@hookform/resolvers": "^3.4.0",
-    "@types/react": "^18.3.2",
-    "@types/react-dom": "^18.3.0",
-    "astro": "^4.8.2",
-    "astro-seo-metadata": "^0.6.0",
-    "auth-astro": "^4.1.1",
-    "class-variance-authority": "^0.7.0",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.378.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-hook-form": "^7.51.4",
-    "react-hot-toast": "^2.4.1",
-    "tailwind-merge": "^2.3.0",
-    "theme-change": "^2.5.0",
-    "typescript": "^5.4.5"
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/vercel": "^12.0.3",
+    "@auth/core": "^0.37.4",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@libsql/client": "^0.18.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.3",
+    "auth-astro": "^4.2.0",
+    "drizzle-orm": "^0.45.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hot-toast": "^2.6.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "daisyui": "^4.12.2"
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "daisyui": "^5.8.3",
+    "typescript": "^5.9.0"
   }
 }
