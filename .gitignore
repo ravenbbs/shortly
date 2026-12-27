@@ -1,6 +1,9 @@
 # build output
 dist/
 
+# local database
+local.db*
+
 # generated types
 .astro/
 
