@@ -1,0 +1,32 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import { visitLink } from "@/lib/links";
+
+let title = "Este enlace no existe";
+let text = "Puede que esté mal escrito o que su dueño lo haya borrado.";
+
+try {
+  const target = await visitLink(Astro.params.code!);
+  if (target) {
+    // Sin caché, para que cada visita se cuente
+    return new Response(null, {
+      status: 302,
+      headers: { Location: target, "Cache-Control": "no-store" },
+    });
+  }
+  Astro.response.status = 404;
+} catch (error) {
+  console.error("No se pudo abrir el enlace", error);
+  Astro.response.status = 503;
+  title = "No pudimos abrir el enlace";
+  text = "Es un problema nuestro. Prueba otra vez dentro de un momento.";
+}
+---
+
+<Layout title={title}>
+  <section class="mx-auto max-w-xl py-24 text-center">
+    <h1 class="text-3xl font-semibold tracking-tight">{title}</h1>
+    <p class="mt-3 text-base-content/70">{text}</p>
+    <a href="/" class="btn btn-primary mt-8">Acortar un enlace</a>
+  </section>
+</Layout>
