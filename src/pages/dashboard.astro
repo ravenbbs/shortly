@@ -1,90 +1,154 @@
 ---
-import { getSession } from "auth-astro/server";
-import Layout from "../layouts/Layout.astro";
-import { getUrlsFromUser, getUserByEmail } from "@/utils/db";
+import Layout from "@/layouts/Layout.astro";
+import { getUserLinks } from "@/lib/links";
+import { getCurrentUser } from "@/lib/user";
 
-const session = await getSession(Astro.request)
-
-const h1 = session
-  ? `URLs acortadas de ${session.user?.name?.split(' ')[0]}`
-  : 'Inicia sesión para ver tus URLs'
-
-let urls: {
-  url: string;
-  code: string;
-}[] = []
-
-if (session && session.user?.email) {
-  const user = await getUserByEmail(session.user.email)
-
-  if (user.success && user.data) {
-    const urlsRes = await getUrlsFromUser(user.data?.id)
-
-    if (urlsRes.success && urlsRes.data) {
-      urls = urlsRes.data.slice().reverse().map(url => url)
-      console.log(urls)
-    }
-  }
-}
+const user = await getCurrentUser(Astro.request);
+const links = user ? await getUserLinks(user.id) : [];
+const formatDate = new Intl.DateTimeFormat("es", { dateStyle: "medium" });
 ---
-<Layout title="Mis URLs acortadas">
-  <h1 class="text-5xl my-8 mt-0 font-bold text-center">{h1}</h1>
 
-  <!-- <Table urls={urls}  /> -->
-  <div class="overflow-x-auto w-full">
-    <table class="table table-zebra max-w-5xl mx-auto rounded-md overflow-hidden">
-      <thead class="bg-base-200">
-        <tr class="font-bold text-lg">
-          <th>Url Original</th>
-          <th>Url Acortada</th>
-          <th>Copiar/Eliminar</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          urls.map((url) => (
-            <tr id={url.code}>
-              <th>{url.url}</th>
-              <th>shortlly.vercel.app/{url.code}</th>
-              <th class="flex items-center gap-2">
-                <button
-                  name="buttonCopy"
-                  class="btn btn-success"
-                  value={url.code}
-                >
-                  Copiar
-                </button>
-                <button
-                  name="buttonDelete"
-                  class="btn btn-error"
-                  value={url.code}
-                  onclick={`confirmDeleteModal.showModal()`}
-                >
-                  Eliminar
-                </button>
-              </th>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
-  
-  <dialog id="confirmDeleteModal" class="modal">
+<Layout title="Mis enlaces | Shortly">
+  <section class="mx-auto w-full max-w-4xl py-12">
+    <h1 class="text-3xl font-semibold tracking-tight">Mis enlaces</h1>
+
+    {
+      !user && (
+        <div class="mt-6">
+          <p class="text-base-content/70">
+            Inicia sesión para guardar tus enlaces y ver sus visitas.
+          </p>
+          <button class="btn btn-primary mt-6" data-sign-in>
+            Entrar con Google
+          </button>
+        </div>
+      )
+    }
+
+    {
+      user && (
+        <div id="empty" class="mt-6" hidden={links.length > 0}>
+          <p class="text-base-content/70">
+            Aún no tienes enlaces. Los que acortes con la sesión iniciada
+            aparecerán aquí.
+          </p>
+          <a href="/" class="btn btn-primary mt-6">
+            Acortar un enlace
+          </a>
+        </div>
+      )
+    }
+
+    <ul class="mt-8 divide-y divide-base-300" id="links">
+      {
+        links.map((link) => (
+          <li
+            class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+            data-code={link.code}
+          >
+            <div class="min-w-0">
+              <a
+                href={`/${link.code}`}
+                target="_blank"
+                rel="noreferrer"
+                class="link-hover font-medium text-primary"
+              >
+                {Astro.url.host}/{link.code}
+              </a>
+              <p class="truncate text-sm text-base-content/70" title={link.url}>
+                {link.url}
+              </p>
+              <p class="mt-1 text-sm text-base-content/70">
+                {link.clicks === 1 ? "1 visita" : `${link.clicks} visitas`} desde
+                el {formatDate.format(link.createdAt)}
+              </p>
+            </div>
+            <div class="flex shrink-0 gap-2">
+              <button class="btn btn-sm" data-copy>
+                Copiar
+              </button>
+              <button class="btn btn-sm btn-ghost text-error" data-delete>
+                Borrar
+              </button>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <dialog id="confirm-delete" class="modal" aria-labelledby="confirm-title">
     <div class="modal-box">
-      <h3 class="font-bold text-lg">Confirmar Eliminación</h3>
-      <p class="py-4">¿Estás seguro de que deseas eliminar esta URL?</p>
+      <h2 id="confirm-title" class="text-lg font-semibold">
+        ¿Borrar este enlace?
+      </h2>
+      <p class="mt-2 text-base-content/70">
+        Dejará de funcionar para quien lo tenga y no se puede recuperar.
+      </p>
       <div class="modal-action">
-        <button id="cancelDeleteButton" class="btn btn-success">Cancelar</button>
-        <button id="confirmDeleteButton" class="btn btn-error">Eliminar</button>
+        <form method="dialog">
+          <button class="btn">Cancelar</button>
+        </form>
+        <button class="btn btn-error" id="delete-link">Borrar</button>
       </div>
     </div>
   </dialog>
-  
-  <script>
-    import { copyButtons, deleteButtons } from "@/lib/utils"
-  
-    copyButtons()
-    deleteButtons()
-  </script>
 </Layout>
+
+<script>
+  import toast from "react-hot-toast";
+
+  const list = document.querySelector<HTMLUListElement>("#links")!;
+  const dialog = document.querySelector<HTMLDialogElement>("#confirm-delete")!;
+  const confirmButton =
+    document.querySelector<HTMLButtonElement>("#delete-link")!;
+  let selected: HTMLLIElement | null = null;
+
+  list.addEventListener("click", async (event) => {
+    const button = (event.target as HTMLElement).closest("button");
+    const item = button?.closest("li");
+    if (!button || !item) return;
+
+    if ("delete" in button.dataset) {
+      selected = item;
+      dialog.showModal();
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(
+        `${location.origin}/${item.dataset.code}`
+      );
+      toast.success("Enlace copiado");
+    } catch {
+      toast.error("Tu navegador no permitió copiarlo");
+    }
+  });
+
+  confirmButton.addEventListener("click", async () => {
+    if (!selected) return;
+    confirmButton.disabled = true;
+
+    try {
+      const response = await fetch("/api/links", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: selected.dataset.code }),
+      });
+      if (!response.ok) throw new Error((await response.json()).error);
+
+      selected.remove();
+      document
+        .querySelector("#empty")
+        ?.toggleAttribute("hidden", list.children.length > 0);
+      toast.success("Enlace borrado");
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "No pudimos borrar el enlace"
+      );
+    } finally {
+      confirmButton.disabled = false;
+      dialog.close();
+    }
+  });
+</script>

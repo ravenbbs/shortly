@@ -1,46 +1,17 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import InputForm  from "@/components/FormUrl";
-import { getSession } from "auth-astro/server";
-import { getUrlsFromUser, getUserByEmail } from "../utils/db";
-
-const session = await getSession(Astro.request)
-
-let urls: {
-  url: string;
-  code: string;
-}[] = []
-
-if (session && session.user?.email) {
-  const user = await getUserByEmail(session.user.email);
-
-  if (user.success && user.data) {
-    const urlsRes = await getUrlsFromUser(user.data.id);
-
-    if (urlsRes.success && urlsRes.data) {
-      urls = urlsRes.data.slice(-5).reverse().map(url => url);
-    }
-  }
-}
-
-let userId: number | undefined
-if (
-  session &&
-  session.user?.email
-) {
-  const res = await getUserByEmail(session.user.email)
-
-  if (
-    res.success &&
-    res.data
-  ) {
-    userId = res.data.id
-  }
-}
+import Layout from "@/layouts/Layout.astro";
+import ShortenForm from "@/components/ShortenForm";
 ---
 
-<Layout title="shortly - acortador de urls">
-  
-  <InputForm userId={userId}  client:idle  />
-
+<Layout title="Shortly: acorta tus enlaces">
+  <section class="mx-auto w-full max-w-2xl py-16 sm:py-24">
+    <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">
+      Acorta tus enlaces
+    </h1>
+    <p class="mt-4 max-w-prose text-lg text-base-content/70">
+      Pega una dirección larga y llévate una corta. Si inicias sesión, tus
+      enlaces quedan guardados y ves cuántas visitas recibe cada uno.
+    </p>
+    <ShortenForm client:load />
+  </section>
 </Layout>
