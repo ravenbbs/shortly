@@ -59,7 +59,7 @@ export default function ShortenForm() {
             inputMode="url"
             autoComplete="off"
             required
-            className="input input-lg w-full flex-1 text-base"
+            className="input input-lg w-full text-base sm:flex-1"
             placeholder="https://ejemplo.com/una/pagina/muy/larga"
             value={url}
             onChange={(event) => setUrl(event.target.value)}
