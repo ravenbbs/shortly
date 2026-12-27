@@ -1,86 +1,50 @@
 ---
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-import { Toaster } from 'react-hot-toast';
-import { SEOMetadata } from 'astro-seo-metadata';
-
+import "@fontsource-variable/inter";
 import "@/styles/globals.css";
+import { Toaster } from "react-hot-toast";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
 
 interface Props {
   title: string;
 }
 
 const { title } = Astro.props;
+const description =
+  "Convierte direcciones largas en enlaces cortos y mira cuántas visitas recibe cada uno.";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL("/shortly.png", Astro.site);
 ---
+
 <!doctype html>
-<html lang="es" >
+<html lang="es" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content="Astro description" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content="¡Acorta tus URLs con Shortly! Convierte enlaces largos y complejos en enlaces cortos y fáciles de compartir. Perfecto para redes sociales, correos electrónicos y más. ¡Regístrate gratis hoy mismo!">
-    <meta name="keywords" content="acortador de URL, URL cortas, compartir enlaces, redes sociales, análisis de clics, protección de URL">
-
-    <SEOMetadata
-    siteName={'Shortly'}
-    title={title}
-    description={'¡Acorta tus URLs con Shortly! Convierte enlaces largos y complejos en enlaces cortos y fáciles de compartir. Perfecto para redes sociales, correos electrónicos y más. ¡Regístrate gratis hoy mismo!'}
-    image={'https://shortlly.vercel.app/shortly.png'}
-    favicon={'/favicon.svg'}
-    author="Julio Condor"
-    astroSitemap={true}
-    canonicalUrl={Astro.url.toString()}
-    type={'website'}
-    astroGenerator={true}
-  />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Shortly" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
-      // ☝️ This script prevents the FART effect by setting the theme before rendering.
-      (function() {
-        const savedTheme = localStorage.getItem("theme");
-        const defaultTheme = "synthwave";
-        const theme = savedTheme || defaultTheme;
-        document.documentElement.setAttribute("data-theme", theme);
-      })();
+      // Se aplica antes de pintar la página para que no parpadee
+      if (localStorage.getItem("theme") === "light") {
+        document.documentElement.dataset.theme = "light";
+      }
     </script>
   </head>
-
-  <body class="relative h-full w-full">
-
-    <div class="absolute z-[-2] bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_top,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_30%,transparent_100%)]"></div>
-
-    <div class="absolute z-[-2] bottom-0 left-0 right-0 top-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_top,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_100%,#000_30%,transparent_100%)]"></div>
-
+  <body class="flex min-h-dvh flex-col px-5">
     <Header />
-    <div class="divider mt-0"></div> 
-
-    <main>
+    <main class="flex-1">
       <slot />
     </main>
-    <div class="divider"></div> 
-
     <Footer />
-
-    <Toaster client:idle />
-
+    <Toaster client:idle position="bottom-center" />
   </body>
-  <script>
-    import { themeChange } from "theme-change";
-      themeChange();
-       // 👆 you could import the CDN directly instead of these two lines
-  </script>
 </html>
-
-<style is:global>
-
-  code {
-    font-family:
-      Menlo,
-      Monaco,
-      Lucida Console,
-      Liberation Mono,
-      DejaVu Sans Mono,
-      Bitstream Vera Sans Mono,
-      Courier New,
-      monospace;
-  }
-</style>
