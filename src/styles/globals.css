@@ -1,14 +1,51 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-/* Hide scrollbar for Chrome, Safari and Opera */
-:root::-webkit-scrollbar {
-  display: none;
+@plugin "daisyui" {
+  themes: false;
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
-:root {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+@plugin "daisyui/theme" {
+  name: "dark";
+  default: true;
+  color-scheme: dark;
+  --color-base-100: #0d0b12;
+  --color-base-200: #15121d;
+  --color-base-300: #28233a;
+  --color-base-content: #ece9f3;
+  --color-primary: #a78bfa;
+  --color-primary-content: #17102b;
+  --color-neutral: #211c2f;
+  --color-neutral-content: #ece9f3;
+  --color-error: #fb7185;
+  --color-error-content: #2a0a11;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --depth: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "light";
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f5f3fa;
+  --color-base-300: #dfdaea;
+  --color-base-content: #1d1829;
+  --color-primary: #6d3fd4;
+  --color-primary-content: #ffffff;
+  --color-neutral: #ece8f5;
+  --color-neutral-content: #1d1829;
+  --color-error: #be123c;
+  --color-error-content: #ffffff;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --depth: 0;
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-theme="dark"] .light-only,
+[data-theme="light"] .dark-only {
+  display: none;
 }
